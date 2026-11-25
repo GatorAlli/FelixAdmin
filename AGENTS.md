@@ -112,7 +112,7 @@ Paths above are relative to this repository. Read the relevant source files; ski
 │   │   │   ├── SettingsLists.tsx            # Supplier/customer/expense catalog editor UI
 │   │   │   ├── UsersTable.tsx               # User management table UI
 │   │   │   ├── actions.ts                   # Server actions: save catalogs
-│   │   │   ├── page.tsx                     # Settings route, admin-only redirect
+│   │   │   ├── page.tsx                     # Settings for admins and order managers, admin-only user table
 │   │   │   └── user-actions.ts              # Server actions: invite/edit/remove users
 │   │   └── summary/
 │   │       ├── TableBody.tsx                # Aggregated summary table

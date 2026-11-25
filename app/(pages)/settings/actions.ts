@@ -16,7 +16,7 @@ import {
   type DatalistKind,
 } from "@/lib/drizzle/datalist-values";
 
-// Read helpers require a session; changing a list below additionally requires admin.
+// Catalog read helpers require a signed-in session.
 export async function fetchSuppliersList() {
   await requireUser();
   return db.select().from(suppliers).orderBy(asc(suppliers.sl));
@@ -44,10 +44,11 @@ export async function saveDatalist(
         .where(eq(users.email, user.email))
         .limit(1)
     : [];
-  if (profile?.status !== "admin") {
+  if (profile?.status !== "admin" && profile?.status !== "order") {
     return {
       ok: false,
-      message: "Only admins can change Order Form suggestions.",
+      message:
+        "Only admins and order managers can change Order Form suggestions.",
     };
   }
   if (kind !== "suppliers" && kind !== "customers" && kind !== "expenses") {

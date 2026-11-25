@@ -17,7 +17,6 @@ const manrope = Manrope({
   weight: ["400", "500", "600", "700", "800"],
 });
 
-// Only admins can load the editable supplier, customer and expense lists.
 export default async function Settings() {
   const user = await requireUser();
   const [profile] = user.email
@@ -27,17 +26,21 @@ export default async function Settings() {
         .where(eq(users.email, user.email))
         .limit(1)
     : [];
-  if (profile?.status !== "admin") redirect("/home");
+  if (profile?.status !== "admin" && profile?.status !== "order") {
+    redirect("/home");
+  }
 
   const [datalists, managedUsers] = await Promise.all([
     getOrderDatalists(),
-    listManagedUsers(user.id),
+    profile.status === "admin" ? listManagedUsers(user.id) : null,
   ]);
   return (
     <div className={`min-h-screen ${manrope.className}`}>
       <Navbar />
       <SettingsLists {...datalists} />
-      <UsersTable users={managedUsers} currentUserId={user.id} />
+      {managedUsers && (
+        <UsersTable users={managedUsers} currentUserId={user.id} />
+      )}
     </div>
   );
 }
