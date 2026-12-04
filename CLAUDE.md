@@ -1,8 +1,8 @@
 @AGENTS.md
 
-File structure and working rules live in AGENTS.md above; this file only adds Claude Code-specific notes.
+See AGENTS.md for the project structure and shared rules.
 
 ## Claude Code notes
 
-- Formatting is automatic: `.claude/settings.json` runs `.claude/hooks/format.mjs` (`prettier --write`) as a PostToolUse hook after every Edit/Write/MultiEdit, so no manual `npx prettier --write` step is needed here.
-- Skills in `.agents/skills/` are symlinked into `.claude/skills/` for discovery; install/update skills with `npx skills add ...` from the repo root, not by editing `.claude/skills/` directly.
+- `.claude/settings.json` runs `.claude/hooks/format.mjs` after Edit, Write, and MultiEdit to format supported files with Prettier.
+- Claude Code discovers its project skills through symlinks in `.claude/skills/` that point to `.agents/skills/`. Use `npx skills add ... -a claude-code -a codex -y` from the project root for shared installations.
