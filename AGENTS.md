@@ -191,7 +191,10 @@ Paths above are relative to this repository. Read the relevant source files; ski
 │   │   └── validation.ts                    # Role labels and managed-user types
 │   └── utils.ts                             # Re-exports cn()
 ├── public/                                   # Static assets (logo, default Next.js icons)
-├── scripts/create-user.ts                   # CLI: provision an initial admin user directly
+├── scripts/                                 # Project command-line utilities
+│   ├── create-user.ts                       # CLI: provision an initial admin user directly
+│   └── deploy-cpanel.sh                     # Build, activate, and verify the cPanel release
+├── .cpanel.yml                             # cPanel Git deployment entry point
 ├── .prettierignore                          # Paths Prettier skips
 ├── .prettierrc                              # Prettier config (Tailwind plugin, tailwindFunctions)
 ├── AGENTS.md                                # This file: canonical agent instructions
