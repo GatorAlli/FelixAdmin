@@ -100,12 +100,19 @@ export default function TableBody({
   // Render the filtered orders, access controls and year selector.
   return (
     <>
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col">
-        <div className="overflow-x-auto w-full">
-          <table className="w-full text-left border-collapse">
-            <thead>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
+        <div className="h-1.5 w-full shrink-0 bg-primary" />
+        <div
+          className="table-scroll min-h-0 w-full flex-1 overflow-auto focus-visible:outline-2 focus-visible:outline-ring"
+          role="region"
+          aria-label="Orders table"
+          tabIndex={0}
+        >
+          <table className="w-full border-collapse text-left">
+            <thead className="bg-white">
               <tr>
                 <th className={headerStyling}>SL</th>
+                <th className={clsx(headerStyling, "w-px")}>OPEN ORDER</th>
                 <th className={headerStyling}>CREATED BY</th>
                 <th className={headerStyling}>ORDER NO.</th>
                 <th className={headerStyling}>CLIENT ORDER VALUE</th>
@@ -117,13 +124,20 @@ export default function TableBody({
                 ) : (
                   <></>
                 )}
-                <th className={headerStyling}></th>
               </tr>
             </thead>
             <tbody className="bg-white">
               {orderArray.map((e, key) => (
-                <tr className="hover:bg-gray-50 group" key={e.sl}>
+                <tr className="group hover:bg-gray-50" key={e.sl}>
                   <td className={cellStyling}>{key + 1}</td>
+                  <td className={cellStyling}>
+                    <Link
+                      href={`/order_form/${e.sl}`}
+                      className="inline-block rounded-lg bg-primary px-6 py-2 text-[13px] font-bold tracking-wide text-white uppercase transition-colors hover:bg-primary/90"
+                    >
+                      VIEW
+                    </Link>
+                  </td>
                   <td className={cellStyling}>
                     <span className="font-extrabold text-black">
                       {e.createdBy}
@@ -150,14 +164,6 @@ export default function TableBody({
                   ) : (
                     <></>
                   )}
-                  <td className={`${cellStyling} text-left pr-6`}>
-                    <Link
-                      href={`/order_form/${e.sl}`}
-                      className="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-lg text-[13px] font-bold uppercase tracking-wide transition-colors inline-block"
-                    >
-                      VIEW
-                    </Link>
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -165,7 +171,7 @@ export default function TableBody({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 shrink-0 pt-4">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 pt-4">
         <div>
           {/* Filter the original list so switching years restores the matching orders. */}
           <Select
@@ -207,7 +213,10 @@ export default function TableBody({
         )}
       </div>
       {accessMessage && (
-        <p role={accessError ? "alert" : "status"} className="pt-3 text-sm">
+        <p
+          role={accessError ? "alert" : "status"}
+          className="shrink-0 pt-3 text-sm"
+        >
           {accessMessage}
         </p>
       )}

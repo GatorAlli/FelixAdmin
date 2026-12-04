@@ -111,109 +111,105 @@ export default function TableBody({
           </SelectContent>
         </Select>
       </div>
-      <div className="min-h-0 bg-white rounded-lg shadow-sm border border-gray-300 overflow-hidden flex flex-col">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
         <div className="h-1.5 w-full shrink-0 bg-primary" />
-        <div>
-          <div
-            className="summary-table-scroll min-h-0 overflow-x-scroll overflow-y-auto w-full focus-visible:outline-2 focus-visible:outline-ring"
-            role="region"
-            aria-label="Order summary table"
-            tabIndex={0}
-          >
-            <table className="w-full text-left border-collapse">
-              <thead className="bg-white">
-                <tr>
-                  <th className={headerStyling}>SL</th>
-                  <th className={headerStyling}>CREATED BY</th>
-                  <th className={headerStyling}>ORDER REF.</th>
-                  <th className={headerStyling}>PAYMENT MODE</th>
-                  <th className={headerStyling}>CLIENT ORDER VALUE (USD)</th>
-                  <th className={headerStyling}>PROJECT NAME</th>
-                  <th className={headerStyling}>CLIENT NAME</th>
-                  <th className={headerStyling}>END USER</th>
-                  <th className={headerStyling}>SYSTEM TYPE</th>
-                  <th className={headerStyling}>ORDER HANDLED BY</th>
-                  {visibleSuppliers.map(([name, key]) => (
-                    <th className={headerStyling} key={key}>
-                      {name}
-                    </th>
+        <div
+          className="table-scroll min-h-0 w-full flex-1 overflow-auto focus-visible:outline-2 focus-visible:outline-ring"
+          role="region"
+          aria-label="Order summary table"
+          tabIndex={0}
+        >
+          <table className="w-full border-collapse text-left">
+            <thead className="bg-white">
+              <tr>
+                <th className={headerStyling}>SL</th>
+                <th className={headerStyling}>CREATED BY</th>
+                <th className={headerStyling}>ORDER REF.</th>
+                <th className={headerStyling}>PAYMENT MODE</th>
+                <th className={headerStyling}>CLIENT ORDER VALUE (USD)</th>
+                <th className={headerStyling}>PROJECT NAME</th>
+                <th className={headerStyling}>CLIENT NAME</th>
+                <th className={headerStyling}>END USER</th>
+                <th className={headerStyling}>SYSTEM TYPE</th>
+                <th className={headerStyling}>ORDER HANDLED BY</th>
+                {visibleSuppliers.map(([name, key]) => (
+                  <th className={headerStyling} key={key}>
+                    {name}
+                  </th>
+                ))}
+                {additionalSuppliers.map((name) => (
+                  <th className={headerStyling} key={`supplier-${name}`}>
+                    {name} (USD)
+                  </th>
+                ))}
+                {expenditureColumns.map((name) => (
+                  <th className={headerStyling} key={name}>
+                    {name} (USD)
+                  </th>
+                ))}
+                <th className={headerStyling}>PAYMENT NOTES</th>
+                <th className={headerStyling}>ORDER HANDLING FEE (%)</th>
+                <th className={headerStyling}>
+                  MISCELLANEOUS HANDLING FEE (%)
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white">
+              {orderArray.map((e, index) => (
+                <tr className="group hover:bg-gray-50" key={e.sl}>
+                  <td className={cellStyling}>{index + 1}</td>
+                  <td className={cellStyling}>
+                    <span className="font-extrabold text-black">
+                      {e.createdBy}
+                    </span>
+                  </td>
+                  <td className={`${cellStyling} font-bold text-black`}>
+                    {e.felixOrderRef}
+                  </td>
+                  <td className={cellStyling}>{e.paymentMode}</td>
+                  <td className={clsx(cellStyling, "text-left tabular-nums")}>
+                    {formatMoney(e.clientOrderValue)}
+                  </td>
+                  <td className={cellStyling}>{e.projectName}</td>
+                  <td className={cellStyling}>{e.clientName}</td>
+                  <td className={cellStyling}>{e.endUser}</td>
+                  <td className={cellStyling}>{e.productSystem}</td>
+                  <td className={cellStyling}>{e.orderHandledBy}</td>
+                  {visibleSuppliers.map(([, key]) => (
+                    <td
+                      className={clsx(cellStyling, "text-left tabular-nums")}
+                      key={key}
+                    >
+                      {formatMoney(e[key])}
+                    </td>
                   ))}
                   {additionalSuppliers.map((name) => (
-                    <th className={headerStyling} key={`supplier-${name}`}>
-                      {name} (USD)
-                    </th>
+                    <td className={cellStyling} key={`supplier-${name}`}>
+                      {formatMoney(supplierAmounts[index].get(name))}
+                    </td>
                   ))}
                   {expenditureColumns.map((name) => (
-                    <th className={headerStyling} key={name}>
-                      {name} (USD)
-                    </th>
+                    <td className={cellStyling} key={name}>
+                      {formatMoney(expenditureAmounts[index].get(name))}
+                    </td>
                   ))}
-                  <th className={headerStyling}>PAYMENT NOTES</th>
-                  <th className={headerStyling}>ORDER HANDLING FEE (%)</th>
-                  <th className={headerStyling}>
-                    MISCELLANEOUS HANDLING FEE (%)
-                  </th>
+                  <td className={cellStyling}>{e.paymentNotes}</td>
+                  <td className={cellStyling}>{e.orderHandlingFee}</td>
+                  <td className={cellStyling}>{e.miscellaneousHandlingFee}</td>
                 </tr>
-              </thead>
-              <tbody className="bg-white">
-                {orderArray.map((e, index) => (
-                  <tr className="hover:bg-gray-50 group" key={e.sl}>
-                    <td className={cellStyling}>{index + 1}</td>
-                    <td className={cellStyling}>
-                      <span className="font-extrabold text-black">
-                        {e.createdBy}
-                      </span>
-                    </td>
-                    <td className={`${cellStyling} font-bold text-black`}>
-                      {e.felixOrderRef}
-                    </td>
-                    <td className={cellStyling}>{e.paymentMode}</td>
-                    <td className={clsx(cellStyling, "text-left tabular-nums")}>
-                      {formatMoney(e.clientOrderValue)}
-                    </td>
-                    <td className={cellStyling}>{e.projectName}</td>
-                    <td className={cellStyling}>{e.clientName}</td>
-                    <td className={cellStyling}>{e.endUser}</td>
-                    <td className={cellStyling}>{e.productSystem}</td>
-                    <td className={cellStyling}>{e.orderHandledBy}</td>
-                    {visibleSuppliers.map(([, key]) => (
-                      <td
-                        className={clsx(cellStyling, "text-left tabular-nums")}
-                        key={key}
-                      >
-                        {formatMoney(e[key])}
-                      </td>
-                    ))}
-                    {additionalSuppliers.map((name) => (
-                      <td className={cellStyling} key={`supplier-${name}`}>
-                        {formatMoney(supplierAmounts[index].get(name))}
-                      </td>
-                    ))}
-                    {expenditureColumns.map((name) => (
-                      <td className={cellStyling} key={name}>
-                        {formatMoney(expenditureAmounts[index].get(name))}
-                      </td>
-                    ))}
-                    <td className={cellStyling}>{e.paymentNotes}</td>
-                    <td className={cellStyling}>{e.orderHandlingFee}</td>
-                    <td className={cellStyling}>
-                      {e.miscellaneousHandlingFee}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
       <div className="flex min-w-0 shrink-0 items-center gap-4 pt-4">
         <div
-          className="h-10 w-max min-w-0 shrink overflow-x-auto overflow-y-hidden rounded-lg border border-input bg-white focus-visible:outline-2 focus-visible:outline-ring [scrollbar-width:thin]"
+          className="h-10 w-max min-w-0 shrink [scrollbar-width:thin] overflow-x-auto overflow-y-hidden rounded-lg border border-input bg-white focus-visible:outline-2 focus-visible:outline-ring"
           role="region"
           aria-label="Supplier totals in USD for selected year"
           tabIndex={0}
         >
-          <div className="flex h-full w-max items-center divide-x divide-border whitespace-nowrap text-sm">
+          <div className="flex h-full w-max items-center divide-x divide-border text-sm whitespace-nowrap">
             {supplierTotals.length ? (
               supplierTotals.map(({ name, total }) => (
                 <div

@@ -35,16 +35,18 @@ export default async function Home() {
   const orders = await db.select().from(data).orderBy(asc(data.sl));
 
   return (
-    <div className={`min-h-screen bg-muted flex flex-col ${manrope.className}`}>
+    <div
+      className={`flex h-dvh min-h-0 flex-col overflow-hidden bg-muted [&>nav]:shrink-0 ${manrope.className}`}
+    >
       {/* Navbar */}
       <Navbar />
 
       {/* Content  */}
-      <div className="flex-1 px-6 pb-6 pt-4 md:px-10 md:pb-10 max-w-[1600px] mx-auto w-full">
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col px-6 pt-4 pb-6 md:px-10 md:pb-10">
         {/* header */}
-        <div className="mb-4 flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="mb-4 flex shrink-0 flex-col items-start gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="text-left text-[18px] text-black font-normal uppercase tracking-wide">
+            <h1 className="text-left text-[18px] font-normal tracking-wide text-black uppercase">
               HELLO <span className="font-extrabold">{name || "USER"}</span>
             </h1>
           </div>
@@ -53,7 +55,7 @@ export default async function Home() {
             {canEditOrder(adminStatus, true) && (
               <Link
                 href="/order_form"
-                className="bg-primary hover:bg-primary/90 text-white px-5 py-2.5 rounded-lg text-[13px] font-bold uppercase tracking-wide flex items-center gap-2 transition-colors shadow-sm"
+                className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-[13px] font-bold tracking-wide text-white uppercase shadow-sm transition-colors hover:bg-primary/90"
               >
                 <Plus className="h-4.5 w-4.5" strokeWidth={2.5} />
                 CREATE NEW ORDER
