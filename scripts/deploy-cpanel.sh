@@ -41,18 +41,21 @@ trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
 echo "Building $commit for orders.felixbd.com"
-git archive "$commit" app components lib public server.js next.config.ts \
+git archive "$commit" .gitignore app components lib public server.js next.config.ts \
   package.json package-lock.json postcss.config.mjs tsconfig.json | tar -xf - -C "$release"
 ln -s "$app_root/.env.production" "$release/.env.production"
-ln -s "$app_root/.local" "$release/.local"
 printf '%s\n' "$deployment_id" > "$release/.deployment-id"
 
 (
   cd "$release"
-  npm ci --include=dev --no-audit --no-fund
-  NEXT_TELEMETRY_DISABLED=1 npm run build -- --webpack
+  npm ci --include=dev --prefer-offline --no-audit --no-fund
+  # Namecheap's glibc requires Next.js to use the WebAssembly compiler.
+  FELIX_CPANEL_BUILD=1 NEXT_TELEMETRY_DISABLED=1 RAYON_NUM_THREADS=1 UV_THREADPOOL_SIZE=2 \
+    node --wasm-num-compilation-tasks=1 --no-wasm-tier-up --max-old-space-size=768 \
+    node_modules/next/dist/bin/next build --webpack
   test -s .next/BUILD_ID
 )
+ln -s "$app_root/.local" "$release/.local"
 
 # Switch releases by renaming symlinks on the same filesystem.
 ln -s "$release" "$release/current"
