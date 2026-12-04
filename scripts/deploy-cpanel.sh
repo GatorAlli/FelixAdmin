@@ -4,13 +4,12 @@ umask 077
 
 app_root="$HOME/felix-order-app"
 deploy_root="$app_root/.cpanel-deploy"
-startup="$app_root/server.js"
 restart="$app_root/tmp/restart.txt"
 node_bin=/opt/alt/alt-nodejs24/root/usr/bin
 export PATH="$node_bin:$PATH"
 
 test -x "$node_bin/node"
-test -f "$startup"
+test -f "$app_root/server.js"
 test -r "$app_root/.env.production"
 mkdir -p "$deploy_root" "$app_root/tmp"
 exec 9>"$deploy_root/lock"
@@ -31,8 +30,6 @@ cleanup() {
         ln -sfn "$previous" "$release/rollback"
         mv -Tf "$release/rollback" "$deploy_root/current" || return
       else
-        cp -p "$deploy_root/legacy-server.js" "$release/rollback"
-        mv -Tf "$release/rollback" "$startup" || return
         rm -f "$deploy_root/current"
       fi
       touch "$restart" || return
@@ -53,21 +50,14 @@ printf '%s\n' "$deployment_id" > "$release/.deployment-id"
 (
   cd "$release"
   npm ci --include=dev --no-audit --no-fund
-  NEXT_TELEMETRY_DISABLED=1 npm run build
+  NEXT_TELEMETRY_DISABLED=1 npm run build -- --webpack
   test -s .next/BUILD_ID
 )
 
 # Switch releases by renaming symlinks on the same filesystem.
 ln -s "$release" "$release/current"
-if [[ -z "$previous" ]]; then
-  cp -p "$startup" "$deploy_root/legacy-server.js"
-  ln -s "$deploy_root/current/server.js" "$release/startup"
-fi
 switched=true
 mv -Tf "$release/current" "$deploy_root/current"
-if [[ -z "$previous" ]]; then
-  mv -Tf "$release/startup" "$startup"
-fi
 touch "$restart"
 
 for (( attempt = 0; attempt < 12; attempt++ )); do
