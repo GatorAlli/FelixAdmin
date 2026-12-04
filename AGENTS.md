@@ -173,6 +173,10 @@ The tree lists tracked project files and excludes runtime order attachments.
 │       ├── frontend-design                                      # Link to the frontend-design skill
 │       ├── tailwind-4-docs                                      # Link to the tailwind-4-docs skill
 │       └── tailwind-v4                                          # Link to the tailwind-v4 skill
+├── .cpanel.yml                                                  # cPanel Git deployment entry point
+├── .github/                                                     # GitHub configuration
+│   └── workflows/                                              # GitHub Actions workflows
+│       └── build-cpanel.yml                                     # Build and publish encrypted cPanel releases
 ├── .gitignore                                                   # Git ignore rules for local and generated files
 ├── .prettierignore                                              # Paths Prettier skips
 ├── .prettierrc                                                  # Prettier config (Tailwind plugin, tailwindFunctions)
@@ -382,6 +386,7 @@ The tree lists tracked project files and excludes runtime order attachments.
 │   ├── vercel.svg                                               # Vercel logo
 │   └── window.svg                                               # Window icon
 ├── scripts/                                                     # Project command-line utilities
+│   ├── deploy-cpanel.sh                                         # Fetch, activate, and verify the cPanel release
 │   └── create-user.ts                                           # CLI: provision an initial admin user directly
 ├── server.js                                                    # Custom production HTTP server entry
 ├── skills-lock.json                                             # Installed-skill versions/hashes for `npx skills`

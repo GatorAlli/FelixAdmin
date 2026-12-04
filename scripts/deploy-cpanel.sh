@@ -1,0 +1,107 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+app_root="$HOME/felix-order-app"
+deploy_root="$app_root/.cpanel-deploy"
+release_root="$HOME/.felix-admin-release"
+restart="$app_root/tmp/restart.txt"
+node_bin=/opt/alt/alt-nodejs24/root/usr/bin
+export PATH="$node_bin:$PATH"
+
+test -x "$node_bin/node"
+test -f "$app_root/server.js"
+test -r "$app_root/.env.production"
+if [[ ! -s "$release_root/recipient.key" ]]; then
+  echo "The Namecheap release decryption key is missing." >&2
+  exit 1
+fi
+mkdir -p "$deploy_root" "$app_root/tmp"
+exec 9>"$deploy_root/lock"
+flock -n 9 || { echo "A Felix deployment is already running." >&2; exit 1; }
+
+commit=$(git rev-parse HEAD)
+previous=$(readlink "$deploy_root/current" || true)
+release=$(mktemp -d "$release_root/release.XXXXXXXX")
+deployment_id=${release##*/}
+switched=false
+
+cleanup() {
+  local status=$?
+  if (( status != 0 )); then
+    if $switched; then
+      echo "Deployment failed. Restoring the previous app." >&2
+      if [[ -n "$previous" ]]; then
+        ln -sfn "$previous" "$release/rollback"
+        mv -Tf "$release/rollback" "$deploy_root/current" || return
+      else
+        rm -f "$deploy_root/current"
+      fi
+      touch "$restart" || return
+    fi
+    rm -rf -- "$release"
+  fi
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+echo "Fetching the encrypted GitHub Actions build for $commit"
+asset="https://github.com/GatorAlli/FelixAdmin/releases/download/cpanel-$commit/felix-admin.tar.gz.cms"
+encrypted_archive="$release/felix-admin.tar.gz.cms"
+for (( attempt = 0; attempt < 24; attempt++ )); do
+  status=$(curl --silent --show-error --location --connect-timeout 8 --max-time 60 \
+    --output "$encrypted_archive" --write-out '%{http_code}' "$asset")
+  case "$status" in
+    200) break ;;
+    404) sleep 5 ;;
+    *) echo "GitHub release download failed (HTTP $status)." >&2; exit 1 ;;
+  esac
+done
+if [[ "$status" != 200 ]]; then
+  echo "The build for $commit is unavailable. Check Build for cPanel in GitHub Actions." >&2
+  exit 1
+fi
+
+git archive "$commit" public server.js next.config.ts package.json package-lock.json \
+  | tar -xf - -C "$release"
+openssl cms -decrypt -binary -inform DER -in "$encrypted_archive" \
+  -inkey "$release_root/recipient.key" -recip "$release_root/recipient.pem" \
+  -out "$release/felix-admin.tar.gz"
+tar -xzf "$release/felix-admin.tar.gz" -C "$release" .next .deployment-commit
+test "$(cat "$release/.deployment-commit")" = "$commit"
+test -s "$release/.next/BUILD_ID"
+rm -f "$encrypted_archive" "$release/felix-admin.tar.gz"
+
+ln -s "$app_root/.env.production" "$release/.env.production"
+ln -s "$app_root/.local" "$release/.local"
+printf '%s\n' "$deployment_id" > "$release/.deployment-id"
+
+(
+  cd "$release"
+  npm ci --omit=dev --prefer-offline --no-audit --no-fund
+)
+
+# Switch releases by renaming symlinks on the same filesystem.
+ln -s "$release" "$release/current"
+switched=true
+mv -Tf "$release/current" "$deploy_root/current"
+touch "$restart"
+
+for (( attempt = 0; attempt < 12; attempt++ )); do
+  if curl --fail --silent --max-time 10 --output /dev/null \
+    --dump-header "$release/health-headers" "https://orders.felixbd.com/?deploy=$deployment_id" &&
+    tr -d '\r' < "$release/health-headers" | grep -Fxiq "x-felix-deployment: $deployment_id"; then
+    echo "Deployed and verified $commit"
+    # Retain the active and previous releases.
+    for old_release in "$release_root"/release.*; do
+      if [[ -d "$old_release" && "$old_release" != "$release" && "$old_release" != "$previous" ]]; then
+        rm -rf -- "$old_release" || echo "Could not remove $old_release" >&2
+      fi
+    done
+    exit 0
+  fi
+  sleep 3
+done
+
+echo "The new release did not pass the live HTTP check." >&2
+exit 1

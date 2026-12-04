@@ -1,0 +1,93 @@
+name: Build for cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cpanel-${{ github.sha }}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build with disposable settings
+        env:
+          DATABASE_URL: postgresql://build:build@127.0.0.1:1/felix_build
+          BETTER_AUTH_URL: https://felix-build.invalid
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          export BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+          npm run build
+          if grep -rFq -e "$BETTER_AUTH_SECRET" -e "$DATABASE_URL" .next/static; then
+            echo 'Build credentials appeared in browser assets.' >&2
+            exit 1
+          fi
+      - name: Encrypt the build for Namecheap
+        if: vars.CPANEL_RELEASE_CERT != ''
+        env:
+          RELEASE_CERT: ${{ vars.CPANEL_RELEASE_CERT }}
+        run: |
+          printf '%s\n' "$RELEASE_CERT" > "$RUNNER_TEMP/recipient.pem"
+          printf '%s\n' "$GITHUB_SHA" > .deployment-commit
+          tar -czf "$RUNNER_TEMP/felix-admin.tar.gz" \
+            --exclude=.next/cache --exclude=.next/diagnostics \
+            --exclude=.next/trace --exclude=.next/trace-build \
+            .next .deployment-commit
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER \
+            -in "$RUNNER_TEMP/felix-admin.tar.gz" \
+            -out "$RUNNER_TEMP/felix-admin.tar.gz.cms" \
+            -recip "$RUNNER_TEMP/recipient.pem" \
+            -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+      - name: Report missing Namecheap certificate
+        if: vars.CPANEL_RELEASE_CERT == ''
+        run: echo '::warning::Set CPANEL_RELEASE_CERT to publish encrypted cPanel releases.'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: vars.CPANEL_RELEASE_CERT != ''
+        with:
+          name: encrypted-cpanel-build
+          path: ${{ runner.temp }}/felix-admin.tar.gz.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  publish:
+    needs: build
+    if: vars.CPANEL_RELEASE_CERT != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: encrypted-cpanel-build
+      - name: Publish the encrypted build for this commit
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="cpanel-$GITHUB_SHA"
+          if gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null | grep -Fxq felix-admin.tar.gz.cms; then
+            echo "The encrypted build for $GITHUB_SHA is already published."
+            exit 0
+          fi
+          gh release create "$tag" felix-admin.tar.gz.cms \
+            --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "cPanel build ${GITHUB_SHA:0:12}" \
+            --notes "Encrypted Namecheap deployment artifact for $GITHUB_SHA."

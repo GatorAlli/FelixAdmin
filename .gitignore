@@ -19,6 +19,10 @@
 
 # production
 /build
+/.cpanel-deploy/
+
+# private order uploads
+/.local/documents/
 
 # misc
 .DS_Store
