@@ -12,8 +12,8 @@ export PATH="$node_bin:$PATH"
 test -x "$node_bin/node"
 test -f "$app_root/server.js"
 test -r "$app_root/.env.production"
-if [[ ! -s "$release_root/recipient.key" ]]; then
-  echo "The Namecheap release decryption key is missing." >&2
+if [[ ! -s "$release_root/recipient.key" || ! -s "$release_root/recipient.pem" ]]; then
+  echo "The Namecheap release decryption files are missing." >&2
   exit 1
 fi
 mkdir -p "$deploy_root" "$app_root/tmp"
@@ -46,8 +46,9 @@ trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
 echo "Fetching the encrypted GitHub Actions build for $commit"
-asset="https://github.com/GatorAlli/FelixAdmin/releases/download/cpanel-$commit/felix-admin.tar.gz.cms"
-encrypted_archive="$release/felix-admin.tar.gz.cms"
+asset_name=felix-admin.tar.gz.cms
+asset="https://github.com/GatorAlli/FelixAdmin/releases/download/cpanel-$commit/$asset_name"
+encrypted_archive="$release/$asset_name"
 for (( attempt = 0; attempt < 24; attempt++ )); do
   status=$(curl --silent --show-error --location --connect-timeout 8 --max-time 60 \
     --output "$encrypted_archive" --write-out '%{http_code}' "$asset")
@@ -61,6 +62,18 @@ if [[ "$status" != 200 ]]; then
   echo "The build for $commit is unavailable. Check Build for cPanel in GitHub Actions." >&2
   exit 1
 fi
+
+digest=$(curl --fail --silent --show-error --max-time 20 \
+  "https://api.github.com/repos/GatorAlli/FelixAdmin/releases/tags/cpanel-$commit" \
+  | node -e '
+    const { assets } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+    const asset = assets.find(({ name }) => name === process.argv[1]);
+    if (!/^sha256:[0-9a-f]{64}$/.test(asset?.digest)) {
+      throw new Error("GitHub did not provide a SHA-256 digest for the build.");
+    }
+    process.stdout.write(asset.digest.slice(7));
+  ' "$asset_name")
+printf '%s  %s\n' "$digest" "$encrypted_archive" | sha256sum --check --status
 
 git archive "$commit" public server.js next.config.ts package.json package-lock.json \
   | tar -xf - -C "$release"
