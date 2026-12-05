@@ -26,6 +26,22 @@ release=$(mktemp -d "$release_root/release.XXXXXXXX")
 deployment_id=${release##*/}
 switched=false
 
+restart_app() {
+  touch "$restart" || return
+
+  # Namecheap's LiteSpeed worker can stay alive after the Passenger marker changes.
+  local app_dir workers pid
+  app_dir=$(realpath "$app_root") || return
+  workers=$(ps -u "$(id -u)" -o pid=,args= | awk -v app="lsnode:$app_dir" \
+    '$2 == app || $2 == app "/" { print $1 }') || return
+  for pid in $workers; do
+    if ! kill -TERM "$pid" 2>/dev/null && kill -0 "$pid" 2>/dev/null; then
+      echo "Could not restart Felix Admin worker $pid." >&2
+      return 1
+    fi
+  done
+}
+
 cleanup() {
   local status=$?
   if (( status != 0 )); then
@@ -37,7 +53,7 @@ cleanup() {
       else
         rm -f "$deploy_root/current"
       fi
-      touch "$restart" || return
+      restart_app || return
     fi
     rm -rf -- "$release"
   fi
@@ -98,7 +114,7 @@ printf '%s\n' "$deployment_id" > "$release/.deployment-id"
 ln -s "$release" "$release/current"
 switched=true
 mv -Tf "$release/current" "$deploy_root/current"
-touch "$restart"
+restart_app
 
 for (( attempt = 0; attempt < 12; attempt++ )); do
   if curl --fail --silent --max-time 10 --output /dev/null \
