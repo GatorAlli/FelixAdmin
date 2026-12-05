@@ -49,7 +49,7 @@ jobs:
             --exclude=.next/cache --exclude=.next/diagnostics \
             --exclude=.next/trace --exclude=.next/trace-build \
             .next .deployment-commit
-          openssl cms -encrypt -binary -aes-256-gcm -outform DER \
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER \
             -in "$RUNNER_TEMP/felix-admin.tar.gz" \
             -out "$RUNNER_TEMP/felix-admin.tar.gz.cms" \
             -recip "$RUNNER_TEMP/recipient.pem" \
