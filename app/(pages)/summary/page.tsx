@@ -27,24 +27,22 @@ export default async function Summary() {
   ]);
   return (
     <div
-      className={`h-dvh min-h-0 overflow-hidden bg-muted flex flex-col [&>nav]:shrink-0 ${manrope.className}`}
+      className={`flex h-dvh min-h-0 flex-col overflow-hidden bg-muted [&>nav]:shrink-0 ${manrope.className}`}
     >
       {/* Navbar */}
       <Navbar />
       {/* Main */}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col p-6 md:p-10">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col px-6 pt-4 pb-6 md:px-10 md:pb-10">
         <TableBody
           orders={orders}
           currentYear={currentYear}
           supplierSuggestions={supplierSuggestions}
           heading={
             <div>
-              <h1
-                className={`text-[32px] text-black pr-4 py-1 ${sora.className}`}
-              >
+              <h1 className={`pr-4 text-[32px] text-black ${sora.className}`}>
                 Order Workspace
               </h1>
-              <p className="text-black mt-1 text-[15px] font-medium">
+              <p className="mt-1 text-[15px] font-medium text-black">
                 Comprehensive overview of all engineering orders and supplier
                 costs.
               </p>

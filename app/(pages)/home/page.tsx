@@ -4,13 +4,17 @@ import { db } from "@/lib/drizzle/drizzle-index";
 import { data, users } from "@/lib/drizzle/schema";
 import { asc } from "drizzle-orm";
 import TableBody from "./TableBody";
-import { Manrope } from "next/font/google";
+import { Manrope, Sora } from "next/font/google";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { canEditOrder } from "@/lib/drizzle/order-access";
 
 export const metadata = { title: "Home" };
 
+const sora = Sora({
+  subsets: ["latin"],
+  weight: ["600"],
+});
 const manrope = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
@@ -46,9 +50,15 @@ export default async function Home() {
         {/* header */}
         <div className="mb-4 flex shrink-0 flex-col items-start gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="text-left text-[18px] font-normal tracking-wide text-black uppercase">
-              HELLO <span className="font-extrabold">{name || "USER"}</span>
+            <h1 className={`pr-4 text-[32px] text-black ${sora.className}`}>
+              Order Workspace
             </h1>
+            <p className="mt-1 text-[15px] font-medium text-black">
+              Hello{" "}
+              <span className="font-extrabold capitalize">
+                {name || "User"}
+              </span>
+            </p>
           </div>
 
           <div className="flex items-center gap-3">
