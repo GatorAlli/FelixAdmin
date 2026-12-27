@@ -3,7 +3,6 @@ import { requireUser } from "@/lib/betterAuth/session";
 import { db } from "@/lib/drizzle/drizzle-index";
 import { users } from "@/lib/drizzle/schema";
 import { eq } from "drizzle-orm";
-import { redirect } from "next/navigation";
 import { getOrderDatalists } from "@/lib/drizzle/order-datalists";
 import SettingsLists from "./SettingsLists";
 import { Manrope } from "next/font/google";
@@ -26,18 +25,18 @@ export default async function Settings() {
         .where(eq(users.email, user.email))
         .limit(1)
     : [];
-  if (profile?.status !== "admin" && profile?.status !== "order") {
-    redirect("/home");
-  }
+  // Everyone signed in can view the lists; saveDatalist repeats this edit check.
+  const canEditLists =
+    profile?.status === "admin" || profile?.status === "order";
 
   const [datalists, managedUsers] = await Promise.all([
     getOrderDatalists(),
-    profile.status === "admin" ? listManagedUsers(user.id) : null,
+    profile?.status === "admin" ? listManagedUsers(user.id) : null,
   ]);
   return (
     <div className={`min-h-screen ${manrope.className}`}>
       <Navbar />
-      <SettingsLists {...datalists} />
+      <SettingsLists {...datalists} editable={canEditLists} />
       {managedUsers && (
         <UsersTable users={managedUsers} currentUserId={user.id} />
       )}

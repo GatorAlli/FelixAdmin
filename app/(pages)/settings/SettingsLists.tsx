@@ -5,6 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { saveDatalist } from "./actions";
 import type { DatalistKind } from "@/lib/drizzle/datalist-values";
 
@@ -14,11 +15,13 @@ function SuggestionList({
   title,
   initialValues,
   initialAddresses = [],
+  editable,
 }: {
   kind: DatalistKind;
   title: string;
   initialValues: string[];
   initialAddresses?: string[];
+  editable: boolean;
 }) {
   const itemLabel =
     kind === "suppliers"
@@ -49,7 +52,7 @@ function SuggestionList({
 
   return (
     <section
-      className="@container min-w-0 w-full rounded-lg border bg-card p-5 sm:p-6"
+      className="@container w-full min-w-0 rounded-lg border bg-card p-5 sm:p-6"
       aria-labelledby={`${kind}-heading`}
     >
       <h2 id={`${kind}-heading`} className="text-[1.21em] font-extrabold">
@@ -59,7 +62,7 @@ function SuggestionList({
         className="mt-4 flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (pending || !dirty) return;
+          if (!editable || pending || !dirty) return;
           setMessage("");
           setError(false);
           startTransition(async () => {
@@ -85,13 +88,20 @@ function SuggestionList({
           <div className="flex flex-col gap-4 rounded-lg border px-4 py-2">
             {rows.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                No datalist added. Add one below.
+                {editable
+                  ? "No datalist added. Add one below."
+                  : "No datalist added."}
               </p>
             )}
             {rows.map((row, index) => (
               <div
                 key={row.id}
-                className="grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)_3.5rem] items-start gap-x-4 gap-y-4 py-2"
+                className={cn(
+                  "grid min-w-0 items-start gap-x-4 gap-y-4 py-2",
+                  editable
+                    ? "grid-cols-[1.5rem_minmax(0,1fr)_3.5rem]"
+                    : "grid-cols-[1.5rem_minmax(0,1fr)]",
+                )}
               >
                 <Label className="mt-8 h-10 justify-center text-base font-semibold tracking-normal tabular-nums">
                   {index + 1}.
@@ -99,7 +109,7 @@ function SuggestionList({
                 <div className="-ml-2 flex min-w-0 flex-col gap-2 [&>label]:min-h-6">
                   <Label
                     htmlFor={`${kind}-${row.id}`}
-                    className="font-bold text-1.5xl whitespace-normal"
+                    className="text-1.5xl font-bold whitespace-normal"
                   >
                     {itemLabel}
                   </Label>
@@ -110,6 +120,7 @@ function SuggestionList({
                     placeholder={itemLabel}
                     aria-label={`${itemLabel} ${index + 1}`}
                     value={row.value}
+                    readOnly={!editable}
                     required
                     maxLength={200}
                     onChange={(event) =>
@@ -126,7 +137,7 @@ function SuggestionList({
                     <div className="flex min-w-0 flex-col gap-2 [&>label]:min-h-6">
                       <Label
                         htmlFor={`customer-address-${row.id}`}
-                        className="font-bold text-1.5xl whitespace-normal"
+                        className="text-1.5xl font-bold whitespace-normal"
                       >
                         Address
                       </Label>
@@ -136,6 +147,7 @@ function SuggestionList({
                         placeholder="Address"
                         aria-label={`Customer address ${index + 1}`}
                         value={row.address}
+                        readOnly={!editable}
                         maxLength={1000}
                         onChange={(event) =>
                           editRows(
@@ -150,39 +162,43 @@ function SuggestionList({
                     </div>
                   )}
                 </div>
-                <Button
-                  className="mt-8 h-10 w-full"
-                  type="button"
-                  aria-label={`Remove ${itemLabel.toLowerCase()} ${index + 1}`}
-                  onClick={() =>
-                    editRows(rows.filter((item) => item.id !== row.id))
-                  }
-                >
-                  <span className="text-xl leading-none">−</span>
-                </Button>
+                {editable && (
+                  <Button
+                    className="mt-8 h-10 w-full"
+                    type="button"
+                    aria-label={`Remove ${itemLabel.toLowerCase()} ${index + 1}`}
+                    onClick={() =>
+                      editRows(rows.filter((item) => item.id !== row.id))
+                    }
+                  >
+                    <span className="text-xl leading-none">−</span>
+                  </Button>
+                )}
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button
-              type="button"
-              aria-label={`Add ${itemLabel.toLowerCase()}`}
-              disabled={rows.length >= 500}
-              onClick={() => {
-                editRows([
-                  ...rows,
-                  { id: nextId.current++, value: "", address: "" },
-                ]);
-                // Focus the new row after React commits its input.
-                requestAnimationFrame(() => newInput.current?.focus());
-              }}
-            >
-              <span className="text-xl leading-none">+</span>
-            </Button>
-            <Button type="submit" disabled={!dirty || pending}>
-              {pending ? "Saving…" : "Save changes"}
-            </Button>
-          </div>
+          {editable && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Button
+                type="button"
+                aria-label={`Add ${itemLabel.toLowerCase()}`}
+                disabled={rows.length >= 500}
+                onClick={() => {
+                  editRows([
+                    ...rows,
+                    { id: nextId.current++, value: "", address: "" },
+                  ]);
+                  // Focus the new row after React commits its input.
+                  requestAnimationFrame(() => newInput.current?.focus());
+                }}
+              >
+                <span className="text-xl leading-none">+</span>
+              </Button>
+              <Button type="submit" disabled={!dirty || pending}>
+                {pending ? "Saving…" : "Save changes"}
+              </Button>
+            </div>
+          )}
         </fieldset>
         {message && (
           <p role={error ? "alert" : "status"} className="text-sm">
@@ -200,11 +216,13 @@ export default function SettingsLists({
   customerSuggestions,
   customerAddresses,
   expenseSuggestions,
+  editable,
 }: {
   supplierSuggestions: string[];
   customerSuggestions: string[];
   customerAddresses: string[];
   expenseSuggestions: string[];
+  editable: boolean;
 }) {
   return (
     <div className="p-4">
@@ -220,18 +238,21 @@ export default function SettingsLists({
         </h1>
         <div className="grid min-w-0 grid-cols-1 gap-4">
           <SuggestionList
+            editable={editable}
             kind="customers"
             title="Customers"
             initialValues={customerSuggestions}
             initialAddresses={customerAddresses}
           />
           <SuggestionList
+            editable={editable}
             kind="expenses"
             title="Expenses"
             initialValues={expenseSuggestions}
           />
         </div>
         <SuggestionList
+          editable={editable}
           kind="suppliers"
           title="Suppliers"
           initialValues={supplierSuggestions}

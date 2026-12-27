@@ -20,7 +20,7 @@ Paths below are relative to the repository root. This app uses Better Auth plus 
 
 - `better_auth.user` owns login identity; `public.users` owns profile name and status. Profiles currently link by email, not auth UUID. Management normalizes email and rejects ambiguous profiles. Do not assume a foreign key connects the two tables.
 - Status values are `admin`, `order` (Order manager), and `guest`. Roles come from the current database profile, never client fields or a cached browser session.
-- `requireUser` authenticates a request; it does not authorize admin access. Check sensitive reads and every mutation server-side. Settings currently redirects non-admins before rendering its controls.
+- `requireUser` authenticates a request; it does not authorize admin access. Check sensitive reads and every mutation server-side. All signed-in users can view every page except New Order, which requires order-edit permission. Settings lists are read-only for guests, and the Users section is loaded only for admins. Guests cannot change anything.
 - User-management mutations share advisory lock `(4604748, 4)` and recheck the actor after acquiring it. Preserve transaction boundaries for login, profile, and token writes. Account and session foreign keys cascade on login deletion.
 - Removal blocks self-removal and last-admin removal, deletes outstanding reset tokens, and preserves orders, documents, and attribution. Cookie caching is disabled; avoid introducing stale authorization or session caches.
 

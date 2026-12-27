@@ -1,9 +1,11 @@
 # User management
 
-Settings loads the user table only after checking the signed-in admin's database
-profile. Every user action repeats authorization inside a transaction after
-acquiring the shared user-management lock. Roles remain in `public.users`:
-`admin`, `order` (Order manager), and `guest`. Better Auth owns logins and sessions.
+All signed-in users can open Settings. Guests see its lists read-only; admins
+and order managers can edit them. Settings loads the user table only after
+checking the signed-in admin's database profile. Every user action repeats
+authorization inside a transaction after acquiring the shared user-management
+lock. Roles remain in `public.users`: `admin`, `order` (Order manager), and
+`guest`. Better Auth owns logins and sessions.
 
 Adding a user atomically creates a login without credentials, its role profile,
 and a Better Auth password-reset token. The recipient creates their first password

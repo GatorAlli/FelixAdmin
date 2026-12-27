@@ -209,8 +209,8 @@ The tree lists tracked project files and excludes runtime order attachments.
 │   │   │   ├── SettingsLists.tsx                                # Supplier/customer/expense catalog editor UI
 │   │   │   ├── UsersTable.tsx                                   # User management table UI
 │   │   │   ├── actions.ts                                       # Server actions: save catalogs
-│   │   │   ├── page.tsx                                         # Settings for admins and order managers, admin-only user table
 │   │   │   ├── loading.tsx                                      # Settings loading screen
+│   │   │   ├── page.tsx                                         # Settings: guests view, managers edit, admin-only user table
 │   │   │   └── user-actions.ts                                  # Server actions: invite/edit/remove users
 │   │   └── summary/                                             # Order summary and totals
 │   │       ├── TableBody.tsx                                    # Aggregated summary table
