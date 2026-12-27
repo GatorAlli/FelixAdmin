@@ -62,7 +62,7 @@ function Label({
   return (
     <FormLabel
       {...props}
-      className={cn("min-w-0 wrap-break-words", props.className, "normal-case")}
+      className={cn("wrap-break-words min-w-0", props.className, "normal-case")}
     >
       {children}
       {required && (
@@ -159,7 +159,7 @@ function PaymentModeField({
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border bg-card text-muted-foreground",
                   !readOnly &&
-                    "cursor-pointer hover:border-primary/50 focus-within:ring-2 focus-within:ring-primary/30",
+                    "cursor-pointer focus-within:ring-2 focus-within:ring-primary/30 hover:border-primary/50",
                   disabled && "cursor-wait opacity-60",
                 )}
               >
@@ -194,16 +194,16 @@ function PaymentModeField({
               {choice === "Other" &&
                 isOther &&
                 (readOnly ? (
-                  <div className="grid min-w-0 basis-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 @sm:basis-0 @sm:flex-1">
+                  <div className="grid min-w-0 basis-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 @sm:flex-1 @sm:basis-0">
                     <Label className="shrink-0 whitespace-nowrap">
                       Payment Method
                     </Label>
-                    <Label className="min-h-10 wrap-break-words rounded-lg border bg-muted/50 p-2 text-sm font-semibold text-foreground">
+                    <Label className="wrap-break-words min-h-10 rounded-lg border bg-muted/50 p-2 text-sm font-semibold text-foreground">
                       {value || "Not specified"}
                     </Label>
                   </div>
                 ) : (
-                  <div className="grid min-w-0 basis-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 @sm:basis-0 @sm:flex-1">
+                  <div className="grid min-w-0 basis-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 @sm:flex-1 @sm:basis-0">
                     <Label
                       className="shrink-0 whitespace-nowrap"
                       htmlFor="paymentModeDetails"
@@ -525,9 +525,9 @@ export default function PageBody({
       </div>
       <div>
         <div className="grid grid-cols-1 items-start gap-4 p-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div className="min-w-0 flex flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4">
             {isEditing ? (
-              <div className="@container min-w-0 w-full rounded-lg border bg-card p-5 sm:p-6">
+              <div className="@container w-full min-w-0 rounded-lg border bg-card p-5 sm:p-6">
                 <form
                   id="order-form"
                   onSubmit={async (e) => {
@@ -761,7 +761,7 @@ export default function PageBody({
                   </div>
                   {/* Project information */}
                   <div className="space-y-4">
-                    <div className="grid grid-cols-1 gap-x-8 gap-y-3 border rounded-lg p-4 @xl:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-x-8 gap-y-3 rounded-lg border p-4 @xl:grid-cols-2">
                       <h2 className="col-span-full text-[1.21em] font-extrabold underline underline-offset-4">
                         Project Information
                       </h2>
@@ -898,7 +898,7 @@ export default function PageBody({
                   {/* Order value, payment and costs */}
                   <div className="flex flex-col gap-8">
                     <div className="flex flex-col gap-2">
-                      <div className="flex flex-col gap-3 border rounded-lg p-4">
+                      <div className="flex flex-col gap-3 rounded-lg border p-4">
                         <h2 className="col-span-full text-[1.21em] font-extrabold underline underline-offset-4">
                           Payment Information
                         </h2>
@@ -921,7 +921,7 @@ export default function PageBody({
                                 }
                               />
                             </div>
-                            <div className="flex min-w-0 flex-col gap-2 [&>label]:min-h-6 [&_[data-slot=select-trigger]]:w-full">
+                            <div className="flex min-w-0 flex-col gap-2 [&_[data-slot=select-trigger]]:w-full [&>label]:min-h-6">
                               <Label
                                 className={headingStyling}
                                 htmlFor="clientOrderCurrency"
@@ -1029,16 +1029,16 @@ export default function PageBody({
                       <h3 className="text-[1.21em] font-extrabold underline underline-offset-4">
                         Material Cost
                       </h3>
-                      <div className="flex flex-col gap-4 border px-4 py-2 rounded-lg">
+                      <div className="flex flex-col gap-4 rounded-lg border px-4 py-2">
                         {suppliers.map((row, index) => (
                           <div
                             key={row.id}
                             className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-4 py-2 @2xl:grid-cols-[1.5rem_calc((100%_-_9rem)*5/11)_minmax(5.5rem,0.65fr)_minmax(5.5rem,0.55fr)_auto_3.5rem]"
                           >
-                            <Label className="mt-8 h-10 self-start justify-center text-base font-semibold tracking-normal tabular-nums">
+                            <Label className="mt-8 h-10 justify-center self-start text-base font-semibold tracking-normal tabular-nums">
                               {index + 1}.
                             </Label>
-                            <div className="-ml-2 col-start-2 flex min-w-0 flex-col gap-2 [&>label]:min-h-6 @2xl:col-start-auto">
+                            <div className="col-start-2 -ml-2 flex min-w-0 flex-col gap-2 @2xl:col-start-auto [&>label]:min-h-6">
                               <Label
                                 className={headingStyling}
                                 htmlFor={`supplier-${row.id}`}
@@ -1065,7 +1065,7 @@ export default function PageBody({
                                 }}
                               />
                             </div>
-                            <div className="col-start-2 flex min-w-0 flex-col gap-2 [&>label]:min-h-6 @2xl:col-start-auto">
+                            <div className="col-start-2 flex min-w-0 flex-col gap-2 @2xl:col-start-auto [&>label]:min-h-6">
                               <Label
                                 className={headingStyling}
                                 htmlFor={`supplier-amount-${row.id}`}
@@ -1090,7 +1090,7 @@ export default function PageBody({
                                 }}
                               />
                             </div>
-                            <div className="col-start-2 flex min-w-0 flex-col gap-2 [&>label]:min-h-6 @2xl:col-start-auto [&_[data-slot=select-trigger]]:w-full">
+                            <div className="col-start-2 flex min-w-0 flex-col gap-2 @2xl:col-start-auto [&_[data-slot=select-trigger]]:w-full [&>label]:min-h-6">
                               <Label
                                 className={headingStyling}
                                 htmlFor={`supplier-currency-${row.id}`}
@@ -1183,7 +1183,7 @@ export default function PageBody({
                               </Button>
                             </div>
                             {row.currency !== "USD" && (
-                              <div className="col-start-2 min-w-0 @2xl:col-start-2 @2xl:col-span-3">
+                              <div className="col-start-2 min-w-0 @2xl:col-span-3 @2xl:col-start-2">
                                 <div className="flex min-w-0 flex-wrap items-center gap-3">
                                   <Label
                                     className={headingStyling}
@@ -1246,16 +1246,16 @@ export default function PageBody({
                       <h3 className="text-[1.21em] font-extrabold underline underline-offset-4">
                         Miscellaneous Costs
                       </h3>
-                      <div className="flex flex-col gap-4 border px-4 py-2 rounded-lg">
+                      <div className="flex flex-col gap-4 rounded-lg border px-4 py-2">
                         {expenses.map((row, index) => (
                           <div
                             key={row.id}
                             className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-4 py-2 @2xl:grid-cols-[1.5rem_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,0.8fr)_3.5rem]"
                           >
-                            <Label className="h-10 self-end justify-center text-base font-semibold tracking-normal tabular-nums">
+                            <Label className="h-10 justify-center self-end text-base font-semibold tracking-normal tabular-nums">
                               {index + 1}.
                             </Label>
-                            <div className="-ml-2 col-start-2 flex min-w-0 flex-col gap-2 [&>label]:min-h-6 @2xl:col-start-auto">
+                            <div className="col-start-2 -ml-2 flex min-w-0 flex-col gap-2 @2xl:col-start-auto [&>label]:min-h-6">
                               <Label
                                 className={headingStyling}
                                 htmlFor={`expense-${row.id}`}
@@ -1282,7 +1282,7 @@ export default function PageBody({
                                 }}
                               />
                             </div>
-                            <div className="col-start-2 flex min-w-0 flex-col gap-2 [&>label]:min-h-6 @2xl:col-start-auto">
+                            <div className="col-start-2 flex min-w-0 flex-col gap-2 @2xl:col-start-auto [&>label]:min-h-6">
                               <Label
                                 className={headingStyling}
                                 htmlFor={`expense-amount-${row.id}`}
@@ -1307,7 +1307,7 @@ export default function PageBody({
                                 }}
                               />
                             </div>
-                            <div className="col-start-2 flex min-w-0 flex-col gap-2 [&>label]:min-h-6 @2xl:col-start-auto **:data-[slot=select-trigger]:w-full">
+                            <div className="col-start-2 flex min-w-0 flex-col gap-2 **:data-[slot=select-trigger]:w-full @2xl:col-start-auto [&>label]:min-h-6">
                               <Label
                                 className={headingStyling}
                                 htmlFor={`expense-currency-${row.id}`}
@@ -1363,7 +1363,7 @@ export default function PageBody({
                               </Button>
                             </div>
                             {row.currency !== "USD" && (
-                              <div className="col-start-2 min-w-0 @2xl:col-start-2 @2xl:col-span-3">
+                              <div className="col-start-2 min-w-0 @2xl:col-span-3 @2xl:col-start-2">
                                 <div className="flex min-w-0 flex-wrap items-center gap-3">
                                   <Label
                                     className={headingStyling}
@@ -1408,25 +1408,25 @@ export default function PageBody({
                 </form>
               </div>
             ) : (
-              <div className="@container min-w-0 w-full rounded-lg border bg-card p-5 sm:p-6">
+              <div className="@container w-full min-w-0 rounded-lg border bg-card p-5 sm:p-6">
                 <div className="flex flex-col gap-8">
                   <div className="grid grid-cols-1 items-start gap-6 @sm:grid-cols-2 @lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(8rem,0.5fr)]">
                     {orderHandledBy.trim() !== "" && (
                       <div className="flex min-w-0 flex-col gap-2 [&>label:first-child]:min-h-6">
-                        <p className="min-w-0 whitespace-pre-wrap wrap-break-words">
+                        <p className="wrap-break-words min-w-0 whitespace-pre-wrap">
                           <strong className="block">Order Handled By</strong>
                           {orderHandledBy}
                         </p>
                       </div>
                     )}
                     <div className="flex min-w-0 flex-col gap-2 @sm:col-start-2">
-                      <p className="min-w-0 whitespace-pre-wrap wrap-break-words">
+                      <p className="wrap-break-words min-w-0 whitespace-pre-wrap">
                         <strong className="block">Reference Number</strong>
                         {referenceNumber || "Not specified"}
                       </p>
                     </div>
                     <div className="flex min-w-0 flex-col gap-2 @sm:col-start-2 @lg:col-start-3">
-                      <p className="min-w-0 whitespace-pre-wrap wrap-break-words">
+                      <p className="wrap-break-words min-w-0 whitespace-pre-wrap">
                         <strong className="block">Import By</strong>
                         {importedBy || "Not selected"}
                       </p>
@@ -1441,13 +1441,13 @@ export default function PageBody({
                     projectNotes,
                   ].some((value) => value.trim() !== "") && (
                     <div className="flex flex-col gap-2">
-                      <div className="grid grid-cols-1 gap-x-8 gap-y-3 border rounded-lg p-4 @xl:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-x-8 gap-y-3 rounded-lg border p-4 @xl:grid-cols-2">
                         <h2 className="col-span-full text-[1.21em] font-extrabold underline underline-offset-4">
                           Project Information
                         </h2>
                         {productSystem.trim() !== "" && (
                           <div className="flex min-w-0 flex-col gap-2 [&>label:first-child]:min-h-6">
-                            <p className="min-w-0 whitespace-pre-wrap wrap-break-words">
+                            <p className="wrap-break-words min-w-0 whitespace-pre-wrap">
                               <strong>System Type:</strong> {productSystem}
                             </p>
                           </div>
@@ -1455,28 +1455,28 @@ export default function PageBody({
 
                         {projectName.trim() !== "" && (
                           <div className="flex min-w-0 flex-col gap-2 [&>label:first-child]:min-h-6">
-                            <p className="min-w-0 whitespace-pre-wrap wrap-break-words">
+                            <p className="wrap-break-words min-w-0 whitespace-pre-wrap">
                               <strong>Project Name:</strong> {projectName}
                             </p>
                           </div>
                         )}
                         {clientName.trim() !== "" && (
                           <div className="flex min-w-0 flex-col gap-2 [&>label:first-child]:min-h-6">
-                            <p className="min-w-0 whitespace-pre-wrap wrap-break-words">
+                            <p className="wrap-break-words min-w-0 whitespace-pre-wrap">
                               <strong>Customer:</strong> {clientName}
                             </p>
                           </div>
                         )}
                         {endUser.trim() !== "" && (
                           <div className="flex min-w-0 flex-col gap-2 [&>label:first-child]:min-h-6">
-                            <p className="min-w-0 whitespace-pre-wrap wrap-break-words">
+                            <p className="wrap-break-words min-w-0 whitespace-pre-wrap">
                               <strong>End User:</strong> {endUser}
                             </p>
                           </div>
                         )}
                         {projectNotes.trim() !== "" && (
                           <div className="flex min-w-0 flex-col gap-2 @xl:col-span-2 [&>label:first-child]:min-h-6">
-                            <p className="min-w-0 whitespace-pre-wrap wrap-break-words">
+                            <p className="wrap-break-words min-w-0 whitespace-pre-wrap">
                               <strong>Project Notes:</strong>
                               <br />
                               {projectNotes}
@@ -1494,13 +1494,13 @@ export default function PageBody({
                     visibleExpenses.length > 0) && (
                     <div className="flex flex-col gap-8">
                       <div className="flex flex-col gap-2">
-                        <div className="flex flex-col gap-3 border rounded-lg p-4">
+                        <div className="flex flex-col gap-3 rounded-lg border p-4">
                           <h2 className="col-span-full text-[1.21em] font-extrabold underline underline-offset-4">
                             Payment Information
                           </h2>
                           {clientOrderValue.trim() !== "" && (
                             <div className="flex min-w-0 flex-col gap-2 [&>label:first-child]:min-h-6">
-                              <p className="min-w-0 whitespace-pre-wrap wrap-break-words">
+                              <p className="wrap-break-words min-w-0 whitespace-pre-wrap">
                                 <strong>
                                   Client Order Value ({clientOrderCurrency}):
                                 </strong>{" "}
@@ -1508,7 +1508,7 @@ export default function PageBody({
                               </p>
                               {clientOrderCurrency !== "USD" && (
                                 <div className="flex min-w-0 flex-col gap-2 [&>label:first-child]:min-h-6">
-                                  <p className="min-w-0 whitespace-pre-wrap wrap-break-words">
+                                  <p className="wrap-break-words min-w-0 whitespace-pre-wrap">
                                     <strong>Order Value (USD):</strong>{" "}
                                     {formatMoney(
                                       convertToUsd(
@@ -1537,7 +1537,7 @@ export default function PageBody({
                               <Label className={headingStyling}>
                                 Payment Notes
                               </Label>
-                              <p className="min-w-0 whitespace-pre-wrap wrap-break-words font-bold">
+                              <p className="wrap-break-words min-w-0 font-bold whitespace-pre-wrap">
                                 {paymentNotes}
                               </p>
                             </div>
@@ -1576,27 +1576,27 @@ export default function PageBody({
                                   </th>
                                   <th
                                     scope="col"
-                                    className="w-px whitespace-nowrap px-4 py-3 text-center"
+                                    className="w-px px-4 py-3 text-center whitespace-nowrap"
                                   >
                                     Amount
                                   </th>
                                   <th
                                     scope="col"
-                                    className="w-px whitespace-nowrap px-4 py-3 text-center"
+                                    className="w-px px-4 py-3 text-center whitespace-nowrap"
                                   >
                                     Currency
                                   </th>
                                   {showSupplierUsd && (
                                     <th
                                       scope="col"
-                                      className="w-px whitespace-nowrap px-4 py-3 text-center"
+                                      className="w-px px-4 py-3 text-center whitespace-nowrap"
                                     >
                                       Amount (USD)
                                     </th>
                                   )}
                                   <th
                                     scope="col"
-                                    className="w-px whitespace-nowrap px-4 py-3 text-center"
+                                    className="w-px px-4 py-3 text-center whitespace-nowrap"
                                   >
                                     Documents
                                   </th>
@@ -1611,20 +1611,20 @@ export default function PageBody({
                                       </td>
                                       <th
                                         scope="row"
-                                        className="max-w-64 wrap-break-words px-4 py-3 text-center font-semibold"
+                                        className="wrap-break-words max-w-64 px-4 py-3 text-center font-semibold"
                                       >
                                         {row.supplier}
                                       </th>
-                                      <td className="whitespace-nowrap px-4 py-3 text-center tabular-nums">
+                                      <td className="px-4 py-3 text-center whitespace-nowrap tabular-nums">
                                         {formatMoney(row.amount)}
                                       </td>
-                                      <td className="whitespace-nowrap px-4 py-3 text-center">
+                                      <td className="px-4 py-3 text-center whitespace-nowrap">
                                         {row.currency === "EUR"
                                           ? "Euro"
                                           : row.currency}
                                       </td>
                                       {showSupplierUsd && (
-                                        <td className="whitespace-nowrap px-4 py-3 text-center tabular-nums">
+                                        <td className="px-4 py-3 text-center whitespace-nowrap tabular-nums">
                                           {formatMoney(
                                             convertToUsd(
                                               row.amount,
@@ -1637,7 +1637,7 @@ export default function PageBody({
                                           )}
                                         </td>
                                       )}
-                                      <td className="whitespace-nowrap px-4 py-3 text-center">
+                                      <td className="px-4 py-3 text-center whitespace-nowrap">
                                         <SupplierDocument
                                           orderId={
                                             orderDetails?.sl ?? createdOrderId
@@ -1694,20 +1694,20 @@ export default function PageBody({
                                   </th>
                                   <th
                                     scope="col"
-                                    className="w-px whitespace-nowrap px-4 py-3 text-center"
+                                    className="w-px px-4 py-3 text-center whitespace-nowrap"
                                   >
                                     Amount
                                   </th>
                                   <th
                                     scope="col"
-                                    className="w-px whitespace-nowrap px-4 py-3 text-center"
+                                    className="w-px px-4 py-3 text-center whitespace-nowrap"
                                   >
                                     Currency
                                   </th>
                                   {showExpenseUsd && (
                                     <th
                                       scope="col"
-                                      className="w-px whitespace-nowrap px-4 py-3 text-center"
+                                      className="w-px px-4 py-3 text-center whitespace-nowrap"
                                     >
                                       Amount (USD)
                                     </th>
@@ -1722,20 +1722,20 @@ export default function PageBody({
                                     </td>
                                     <th
                                       scope="row"
-                                      className="max-w-64 wrap-break-words px-4 py-3 text-center font-semibold"
+                                      className="wrap-break-words max-w-64 px-4 py-3 text-center font-semibold"
                                     >
                                       {row.name}
                                     </th>
-                                    <td className="whitespace-nowrap px-4 py-3 text-center tabular-nums">
+                                    <td className="px-4 py-3 text-center whitespace-nowrap tabular-nums">
                                       {formatMoney(row.amount)}
                                     </td>
-                                    <td className="whitespace-nowrap px-4 py-3 text-center">
+                                    <td className="px-4 py-3 text-center whitespace-nowrap">
                                       {row.currency === "EUR"
                                         ? "Euro"
                                         : row.currency}
                                     </td>
                                     {showExpenseUsd && (
-                                      <td className="whitespace-nowrap px-4 py-3 text-center tabular-nums">
+                                      <td className="px-4 py-3 text-center whitespace-nowrap tabular-nums">
                                         {formatMoney(
                                           convertToUsd(
                                             row.amount,
@@ -1779,7 +1779,7 @@ export default function PageBody({
               disabled={isSubmitting || documentBusy}
             />
           </div>
-          <div className="min-w-0 flex flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4">
             <div className="flex flex-col gap-4 rounded-lg bg-primary p-5 text-white sm:p-6">
               <div className="grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-4 [&>label:last-child]:justify-end [&>label:last-child]:text-right">
                 <Label className={headingStyling}>Created By:</Label>
@@ -1987,7 +1987,7 @@ export default function PageBody({
                         disabled={isSubmitting || documentBusy}
                         className={cn(
                           inputStyling,
-                          "bg-white text-foreground border-white/30",
+                          "border-white/30 bg-white text-foreground",
                         )}
                         id="gbpToUsdRate"
                         name="gbpToUsdRate"
@@ -2016,7 +2016,7 @@ export default function PageBody({
                         disabled={isSubmitting || documentBusy}
                         className={cn(
                           inputStyling,
-                          "bg-white text-foreground border-white/30",
+                          "border-white/30 bg-white text-foreground",
                         )}
                         id="eurToUsdRate"
                         name="eurToUsdRate"
@@ -2045,7 +2045,7 @@ export default function PageBody({
                         disabled={isSubmitting || documentBusy}
                         className={cn(
                           inputStyling,
-                          "bg-white text-foreground border-white/30",
+                          "border-white/30 bg-white text-foreground",
                         )}
                         id="usdToSgdRate"
                         name="usdToSgdRate"
@@ -2080,7 +2080,7 @@ export default function PageBody({
                         disabled={isSubmitting || documentBusy}
                         className={cn(
                           inputStyling,
-                          "bg-white text-foreground border-white/30",
+                          "border-white/30 bg-white text-foreground",
                         )}
                         id="orderHandlingFee"
                         name="orderHandlingFee"
@@ -2113,7 +2113,7 @@ export default function PageBody({
                         disabled={isSubmitting || documentBusy}
                         className={cn(
                           inputStyling,
-                          "bg-white text-foreground border-white/30",
+                          "border-white/30 bg-white text-foreground",
                         )}
                         id="miscellaneousHandlingFee"
                         name="miscellaneousHandlingFee"
