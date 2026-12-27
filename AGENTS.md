@@ -190,6 +190,7 @@ The tree lists tracked project files and excludes runtime order attachments.
 │   │   ├── home/                                                # Order list and bulk actions
 │   │   │   ├── TableBody.tsx                                    # Orders list table, client-side row actions
 │   │   │   ├── actions.ts                                       # Server actions: delete/bulk-manage orders
+│   │   │   ├── loading.tsx                                      # Orders list loading screen
 │   │   │   └── page.tsx                                         # Orders list page
 │   │   ├── layout.tsx                                           # Requires a session, mounts the idle-session monitor
 │   │   ├── order_form/                                          # Order creation and editing
@@ -197,18 +198,23 @@ The tree lists tracked project files and excludes runtime order attachments.
 │   │   │   ├── OrderDocuments.tsx                               # Order-level document list/upload UI
 │   │   │   ├── PageBody.tsx                                     # Order form state, calculations, save orchestration
 │   │   │   ├── SupplierDocument.tsx                             # Per-supplier attachment dialog
+│   │   │   ├── (new)/                                           # Route group so /order_form has its own loading screen
+│   │   │   │   ├── loading.tsx                                  # New-order loading screen
+│   │   │   │   └── page.tsx                                     # New-order route
 │   │   │   ├── [edit_slug]/                                     # Dynamic route for editing an order
+│   │   │   │   ├── loading.tsx                                  # Saved-order loading screen
 │   │   │   │   └── page.tsx                                     # Edit-existing-order route
-│   │   │   ├── actions.ts                                       # Server actions: save/validate orders
-│   │   │   └── page.tsx                                         # New-order route
+│   │   │   └── actions.ts                                       # Server actions: save/validate orders
 │   │   ├── settings/                                            # Catalog settings and user administration
 │   │   │   ├── SettingsLists.tsx                                # Supplier/customer/expense catalog editor UI
 │   │   │   ├── UsersTable.tsx                                   # User management table UI
 │   │   │   ├── actions.ts                                       # Server actions: save catalogs
 │   │   │   ├── page.tsx                                         # Settings for admins and order managers, admin-only user table
+│   │   │   ├── loading.tsx                                      # Settings loading screen
 │   │   │   └── user-actions.ts                                  # Server actions: invite/edit/remove users
 │   │   └── summary/                                             # Order summary and totals
 │   │       ├── TableBody.tsx                                    # Aggregated summary table
+│   │       ├── loading.tsx                                      # Summary loading screen
 │   │       └── page.tsx                                         # Summary route
 │   ├── api/                                                     # Next.js route handlers
 │   │   ├── auth/                                                # Better Auth API routes
@@ -232,6 +238,10 @@ The tree lists tracked project files and excludes runtime order attachments.
 ├── components/                                                  # Reusable React components
 │   ├── auth/                                                    # Authentication UI helpers
 │   │   └── idle-session-monitor.tsx                             # Client idle-timeout warning/logout
+│   ├── loading/                                                 # Placeholders used by the route loading.tsx files
+│   │   ├── order-skeleton.tsx                                   # Frame shared by the two order loading screens
+│   │   ├── skeleton.tsx                                         # Shimmer block and screen-reader status message
+│   │   └── table-workspace-skeleton.tsx                         # Home/Summary table loading layout
 │   ├── ui/                                                      # shadcn-style primitives (base-ui wrappers)
 │   │   ├── button.tsx                                           # Button + buttonVariants
 │   │   ├── checkbox.tsx                                         # Checkbox
