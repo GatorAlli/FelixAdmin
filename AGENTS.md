@@ -176,7 +176,7 @@ The tree lists tracked project files and excludes runtime order attachments.
 ├── .cpanel.yml                                                  # cPanel Git deployment entry point
 ├── .github/                                                     # GitHub configuration
 │   └── workflows/                                              # GitHub Actions workflows
-│       └── build-cpanel.yml                                     # Build and publish encrypted cPanel releases
+│       └── build-cpanel.yml                                     # Build and publish the encrypted Namecheap runtime
 ├── .gitignore                                                   # Git ignore rules for local and generated files
 ├── .prettierignore                                              # Paths Prettier skips
 ├── .prettierrc                                                  # Prettier config (Tailwind plugin, tailwindFunctions)
@@ -396,7 +396,7 @@ The tree lists tracked project files and excludes runtime order attachments.
 │   ├── vercel.svg                                               # Vercel logo
 │   └── window.svg                                               # Window icon
 ├── scripts/                                                     # Project command-line utilities
-│   ├── deploy-cpanel.sh                                         # Fetch, activate, and verify the cPanel release
+│   ├── deploy-cpanel.sh                                         # Fetch, activate, and verify the Namecheap release
 │   └── create-user.ts                                           # CLI: provision an initial admin user directly
 ├── server.js                                                    # Custom production HTTP server entry
 ├── skills-lock.json                                             # Installed-skill versions/hashes for `npx skills`
@@ -405,6 +405,7 @@ The tree lists tracked project files and excludes runtime order attachments.
 
 ## Architecture notes
 
+- **Production deployment**: GitHub Actions → **Build for Namecheap** runs on pushes to `main` and supports manual runs. Namecheap checks every five minutes and installs the encrypted standalone artifact for the current `main` commit. Use **Update from Remote → Deploy HEAD Commit** in cPanel to deploy a published build immediately.
 - **Auth model**: Better Auth (`better_auth.*` tables) owns login/session identity; `public.users` owns the application profile (name, role). The two link by email, not a foreign key — see the `felix-user-access` skill. Roles (`admin`, `order`, `guest`) are always read from the current database profile, never from the client or a cached session.
 - **Orders**: money is stored as decimal strings with exact scaled-integer arithmetic (no floats). Built-in suppliers use fixed USD columns; custom suppliers use JSON rows keyed by a stable `rowKey` that survives rename/reorder and is what document attachments reference. See the `felix-orders` skill.
 - **Documents**: metadata lives in Postgres (`order_documents`); bytes live on the local filesystem under `.local/documents/orders/<orderId>/<uuid>`, outside `public/`. Uploads/downloads stream through Node.js API routes, not Server Actions, with private/no-store/attachment headers. See the `felix-order-documents` skill.
